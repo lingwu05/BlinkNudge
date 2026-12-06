@@ -2,9 +2,16 @@
 
 ![BlinkMoreFree Screenshot](BlinkMoreFreeScreenCap.png "BlinkMoreFree")
 
-# BlinkMoreFree
+# BlinkMoreFree (Fork by lingwu)
 
 BlinkMoreFree is an open source macOS menu bar application that helps reduce eye strain by fading your screen when you stare at it for too long without blinking. Using automated eye-tracking and customized settings to encourage you to blink more.
+
+## Enhancements in This Fork
+
+- **Auto-Pause Camera on Battery (`Battery Protection`)**: Monitors macOS AC/Battery power via `IOKit`. Automatically turns off the webcam when unplugged to save battery and resumes eye tracking when plugged back in.
+- **Camera-Free Mode (`On the Go`)**: Zero-camera periodic gentle blink pulse (~22% opacity fade-in/out) with configurable interval (`5s–60s`, default `15s`), automatic sleep/idle pause, and virtually zero CPU/battery usage.
+- **Auto-Switch to Camera-Free on Battery**: Optional toggle to seamlessly switch from camera eye-tracking to Camera-Free Mode whenever power is unplugged, and switch back on AC power.
+- **One-Command Local Build**: Run `./build.sh` (requires Xcode Command Line Tools on Apple Silicon) to build `build/BlinkMore.app` from source.
 
 # BlinkMore
 If you like the free version consider [BlinkMore](http://oxremy.github.io/BuyBlinkMore/). Main difference: eye tracking turns on/off based on the app you are using, saving energy by only turning on for apps you choose. I like to use with text-heavy tasks like reading/research. 

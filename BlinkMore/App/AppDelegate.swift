@@ -15,8 +15,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var permissionsService = PermissionsService.shared
     
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Make sure permissions service is initialized first
+        // Make sure core services are initialized first
         _ = PermissionsService.shared
+        _ = PowerMonitorService.shared
         
         // Initialize status bar controller - but don't start camera access immediately
         statusBarController = StatusBarController()
@@ -27,15 +28,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.showOnboarding()
             }
         } else {
-            // If onboarding already completed, verify camera permission status
+            // If onboarding already completed, initialize active mode (respecting battery state)
             verifyPermissions {
-                // Only initialize eye tracking after permissions have been verified
-                self.statusBarController.initializeEyeTrackingIfEnabled()
+                self.statusBarController.initializeServicesOnLaunch()
             }
         }
     }
     
     private func verifyPermissions(completion: @escaping () -> Void = {}) {
+        // If on battery with auto-pause enabled, don't prompt for camera on launch
+        if PowerMonitorService.shared.isOnBattery && preferencesService.autoPauseCameraOnBattery {
+            DispatchQueue.main.async {
+                completion()
+            }
+            return
+        }
+        
         // Check if eye tracking is enabled but camera permission is not granted
         if preferencesService.eyeTrackingEnabled {
             permissionsService.checkCameraAccess { [weak self] granted in
@@ -63,8 +71,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         OnboardingWindowController.show { [weak self] in
             // Onboarding completed or dismissed
             self?.verifyPermissions {
-                // Initialize eye tracking after permissions verified
-                self?.statusBarController.initializeEyeTrackingIfEnabled()
+                // Initialize services after permissions verified
+                self?.statusBarController.initializeServicesOnLaunch()
             }
         }
     }

@@ -157,11 +157,26 @@ class StatusBarController {
     private var menu: NSMenu
     private var preferencesService = PreferencesService.shared
     private var fadeService = FadeService.shared
+    private var powerMonitor = PowerMonitorService.shared
+    private var cameraFreeService = CameraFreeReminderService()
     private var eyeTrackingService: EyeTrackingService?
+    
+    // Power & mode state tracking
+    private var pausedEyeTrackingByBattery: Bool = false
+    private var activatedCameraFreeByBattery: Bool = false
+    private var userOverrodeBatteryPause: Bool = false
+    
+    // Menu item references
+    private var statusSummaryItem: NSMenuItem?
+    private var eyeTrackingMenuItem: NSMenuItem?
+    private var cameraFreeMenuItem: NSMenuItem?
+    private var autoPauseBatteryMenuItem: NSMenuItem?
+    private var autoSwitchCameraFreeMenuItem: NSMenuItem?
     
     private var fadeSpeedView: BetterMenuSliderView?
     private var blinkThresholdView: BetterMenuSliderView?
     private var earSensitivityView: BetterMenuSliderView?
+    private var cameraFreeIntervalView: BetterMenuSliderView?
     
     private var cancelBag = Set<AnyCancellable>()
     // Separate cancellable set specifically for eye tracking observations
@@ -180,6 +195,19 @@ class StatusBarController {
         image.size = NSSize(width: 18, height: 18)
         image.isTemplate = true // Allows the icon to adapt to menu bar appearance
         return image
+    }()
+    
+    private let cameraFreeEyeImage: NSImage = {
+        if let symbol = NSImage(systemSymbolName: "eye.circle", accessibilityDescription: "Camera-Free Mode") {
+            let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+            let configured = symbol.withSymbolConfiguration(config) ?? symbol
+            configured.isTemplate = true
+            return configured
+        }
+        let fallback = NSImage(named: "OpenEyeIcon") ?? NSImage()
+        fallback.size = NSSize(width: 18, height: 18)
+        fallback.isTemplate = true
+        return fallback
     }()
     
     init() {
@@ -213,7 +241,7 @@ class StatusBarController {
             .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .regular),
             .foregroundColor: NSColor.labelColor
         ]
-        let creditAttributedTitle = NSAttributedString(string: "Made with ❤️ by oxremy", attributes: creditAttributes)
+        let creditAttributedTitle = NSAttributedString(string: "Forked by lingwu · Based on oxremy", attributes: creditAttributes)
         creditItem.attributedTitle = creditAttributedTitle
         creditItem.target = self
         menu.addItem(creditItem)
@@ -244,41 +272,68 @@ class StatusBarController {
             }
             .store(in: &cancelBag)
         
-        // Listen for eye tracking preference changes - optimize with debounce
-        preferencesService.$eyeTrackingEnabled
-            .removeDuplicates() // Only process actual changes
-            .debounce(for: .milliseconds(100), scheduler: DispatchQueue.main) // Prevent rapid toggling
+        // Subscribe to camera-free interval changes
+        preferencesService.$cameraFreeInterval
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] enabled in
-                if enabled {
-                    self?.initializeEyeTracking()
-                } else {
-                    // Cancel any pending fade operations
-                    self?.fadeDelayWorkItem?.cancel()
-                    self?.fadeDelayWorkItem = nil
-                    
-                    // Cancel all eye tracking subscriptions
-                    self?.eyeTrackingCancelBag.removeAll()
-                    
-                    self?.eyeTrackingService?.stopTracking()
-                    self?.eyeTrackingService = nil
-                    
-                    // Reset icon to closed eye - only if needed
-                    if let button = self?.statusItem.button,
-                       button.image != self?.closedEyeImage {
-                        button.image = self?.closedEyeImage
-                    }
-                    
-                    // Reset camera menu to placeholder
-                    self?.resetCameraSubmenu()
-                }
-                
-                // Update the menu item state
-                if let eyeTrackingItem = self?.menu.items.first(where: { $0.title == "Enable Eye Tracking" }) {
-                    eyeTrackingItem.state = enabled ? .on : .off
-                }
+            .sink { [weak self] newValue in
+                self?.cameraFreeIntervalView?.value = newValue
             }
             .store(in: &cancelBag)
+        
+        // Listen for eye tracking preference changes
+        preferencesService.$eyeTrackingEnabled
+            .dropFirst()
+            .removeDuplicates()
+            .debounce(for: .milliseconds(100), scheduler: DispatchQueue.main)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] enabled in
+                guard let self = self else { return }
+                if enabled {
+                    // Mutually exclusive with Camera-Free Mode
+                    if self.preferencesService.cameraFreeModeEnabled {
+                        self.activatedCameraFreeByBattery = false
+                        self.preferencesService.cameraFreeModeEnabled = false
+                    }
+                    self.initializeEyeTracking()
+                } else {
+                    self.stopEyeTrackingEngine()
+                }
+                self.refreshMenuAndIconStates()
+            }
+            .store(in: &cancelBag)
+        
+        // Listen for camera-free mode preference changes
+        preferencesService.$cameraFreeModeEnabled
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] enabled in
+                guard let self = self else { return }
+                if enabled {
+                    // Guarantee camera is off in Camera-Free Mode
+                    if self.preferencesService.eyeTrackingEnabled {
+                        self.preferencesService.eyeTrackingEnabled = false
+                    }
+                    self.stopEyeTrackingEngine()
+                    self.cameraFreeService.start()
+                } else {
+                    self.cameraFreeService.stop()
+                }
+                self.refreshMenuAndIconStates()
+            }
+            .store(in: &cancelBag)
+        
+        // Listen for AC / Battery power transitions
+        powerMonitor.$isOnBattery
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] onBattery in
+                self?.handlePowerStateChange(isOnBattery: onBattery)
+            }
+            .store(in: &cancelBag)
+        
+        refreshMenuAndIconStates()
     }
     
     deinit {
@@ -291,15 +346,55 @@ class StatusBarController {
     }
     
     private func addPreferencesToMenu() {
-        // Add section header for features (moved to top)
-        let featuresHeader = createSectionHeader("Features")
-        menu.addItem(featuresHeader)
+        // Live status summary row
+        let summaryItem = NSMenuItem(title: "Status: Off", action: nil, keyEquivalent: "")
+        summaryItem.isEnabled = false
+        menu.addItem(summaryItem)
+        self.statusSummaryItem = summaryItem
         
-        // Add Eye Tracking toggle as a separate menu item (moved to top)
-        let eyeTrackingItem = NSMenuItem(title: "Enable Eye Tracking", action: #selector(toggleEyeTracking(_:)), keyEquivalent: "")
+        menu.addItem(NSMenuItem.separator())
+        
+        // Section header for modes
+        let modesHeader = createSectionHeader("Modes")
+        menu.addItem(modesHeader)
+        
+        // Eye Tracking (Camera) toggle
+        let eyeTrackingItem = NSMenuItem(title: "Enable Eye Tracking (Camera)", action: #selector(toggleEyeTracking(_:)), keyEquivalent: "")
         eyeTrackingItem.state = preferencesService.eyeTrackingEnabled ? .on : .off
         eyeTrackingItem.target = self
         menu.addItem(eyeTrackingItem)
+        self.eyeTrackingMenuItem = eyeTrackingItem
+        
+        // On-the-go Camera-Free Mode toggle
+        let cameraFreeItem = NSMenuItem(title: "Camera-Free Mode (On the Go)", action: #selector(toggleCameraFreeMode(_:)), keyEquivalent: "")
+        cameraFreeItem.state = preferencesService.cameraFreeModeEnabled ? .on : .off
+        cameraFreeItem.target = self
+        menu.addItem(cameraFreeItem)
+        self.cameraFreeMenuItem = cameraFreeItem
+        
+        menu.addItem(NSMenuItem.separator())
+        
+        // Section header for battery automation
+        let powerHeader = createSectionHeader("Battery Protection")
+        menu.addItem(powerHeader)
+        
+        let autoPauseItem = NSMenuItem(title: "Auto-Pause Camera on Battery", action: #selector(toggleAutoPauseOnBattery(_:)), keyEquivalent: "")
+        autoPauseItem.state = preferencesService.autoPauseCameraOnBattery ? .on : .off
+        autoPauseItem.target = self
+        menu.addItem(autoPauseItem)
+        self.autoPauseBatteryMenuItem = autoPauseItem
+        
+        let autoSwitchItem = NSMenuItem(title: "Auto-Switch to Camera-Free on Battery", action: #selector(toggleAutoSwitchCameraFreeOnBattery(_:)), keyEquivalent: "")
+        autoSwitchItem.state = preferencesService.autoSwitchToCameraFreeOnBattery ? .on : .off
+        autoSwitchItem.target = self
+        menu.addItem(autoSwitchItem)
+        self.autoSwitchCameraFreeMenuItem = autoSwitchItem
+        
+        menu.addItem(NSMenuItem.separator())
+        
+        // Section header for sliders & appearance
+        let settingsHeader = createSectionHeader("Settings")
+        menu.addItem(settingsHeader)
         
         // Blink Threshold slider
         let blinkThresholdItem = NSMenuItem()
@@ -361,6 +456,26 @@ class StatusBarController {
         earSensitivityItem.view = earSensitivityView
         menu.addItem(earSensitivityItem)
         self.earSensitivityView = earSensitivityView
+        
+        // Camera-Free Mode reminder interval slider (5s - 60s in steps of 5s)
+        let cameraFreeIntervalItem = NSMenuItem()
+        let cameraFreeIntervalView = BetterMenuSliderView(
+            title: "Camera-Free Interval",
+            minValue: Constants.minCameraFreeInterval,
+            maxValue: Constants.maxCameraFreeInterval,
+            initialValue: preferencesService.cameraFreeInterval,
+            unitText: "s",
+            isDiscrete: true,
+            numberOfTickMarks: 12,  // 5, 10, 15, ..., 60 seconds
+            allowsMiddleValues: false
+        )
+        cameraFreeIntervalView.onValueChanged = { [weak self] newValue in
+            self?.preferencesService.cameraFreeInterval = newValue
+        }
+        cameraFreeIntervalView.frame = NSRect(x: 0, y: 0, width: 280, height: 70)
+        cameraFreeIntervalItem.view = cameraFreeIntervalView
+        menu.addItem(cameraFreeIntervalItem)
+        self.cameraFreeIntervalView = cameraFreeIntervalView
         
         // Add Fade Color submenu with predefined colors
         let colorMenuItem = NSMenuItem(title: "Fade Color", action: nil, keyEquivalent: "")
@@ -489,16 +604,26 @@ class StatusBarController {
         let enabled = sender.state != .on
         
         if enabled {
+            // Respect explicit manual override if currently on battery
+            if powerMonitor.isOnBattery && preferencesService.autoPauseCameraOnBattery {
+                userOverrodeBatteryPause = true
+            }
+            pausedEyeTrackingByBattery = false
+            activatedCameraFreeByBattery = false
+            
             // If turning on, check permissions first
             PermissionsService.shared.checkCameraAccess { [weak self] granted in
                 DispatchQueue.main.async {
+                    guard let self = self else { return }
                     if granted {
-                        sender.state = .on
-                        self?.preferencesService.eyeTrackingEnabled = true
+                        if self.preferencesService.cameraFreeModeEnabled {
+                            self.preferencesService.cameraFreeModeEnabled = false
+                        }
+                        self.preferencesService.eyeTrackingEnabled = true
                     } else {
                         // If permission denied, keep it off
-                        sender.state = .off
-                        self?.preferencesService.eyeTrackingEnabled = false
+                        self.userOverrodeBatteryPause = false
+                        self.preferencesService.eyeTrackingEnabled = false
                         
                         // Show alert
                         let alert = NSAlert()
@@ -511,12 +636,187 @@ class StatusBarController {
                             PermissionsService.shared.openSystemPreferences()
                         }
                     }
+                    self.refreshMenuAndIconStates()
                 }
             }
         } else {
             // Simply turn it off
-            sender.state = .off
-            self.preferencesService.eyeTrackingEnabled = false
+            pausedEyeTrackingByBattery = false
+            userOverrodeBatteryPause = false
+            preferencesService.eyeTrackingEnabled = false
+            refreshMenuAndIconStates()
+        }
+    }
+    
+    @objc private func toggleCameraFreeMode(_ sender: NSMenuItem) {
+        let enabled = sender.state != .on
+        activatedCameraFreeByBattery = false
+        
+        if enabled {
+            pausedEyeTrackingByBattery = false
+            userOverrodeBatteryPause = false
+            if preferencesService.eyeTrackingEnabled {
+                preferencesService.eyeTrackingEnabled = false
+            }
+            preferencesService.cameraFreeModeEnabled = true
+            // Give subtle visual confirmation shortly after menu closes
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self = self, self.preferencesService.cameraFreeModeEnabled else { return }
+                self.fadeService.pulseGentleFade()
+            }
+        } else {
+            preferencesService.cameraFreeModeEnabled = false
+        }
+        refreshMenuAndIconStates()
+    }
+    
+    @objc private func toggleAutoPauseOnBattery(_ sender: NSMenuItem) {
+        let enabled = sender.state != .on
+        preferencesService.autoPauseCameraOnBattery = enabled
+        
+        if enabled && powerMonitor.isOnBattery && preferencesService.eyeTrackingEnabled {
+            userOverrodeBatteryPause = false
+            applyBatteryAutoPause()
+        } else if !enabled && pausedEyeTrackingByBattery {
+            // User disabled battery auto-pause while paused; clear auto-pause state
+            pausedEyeTrackingByBattery = false
+            if activatedCameraFreeByBattery {
+                activatedCameraFreeByBattery = false
+                preferencesService.cameraFreeModeEnabled = false
+            }
+        }
+        refreshMenuAndIconStates()
+    }
+    
+    @objc private func toggleAutoSwitchCameraFreeOnBattery(_ sender: NSMenuItem) {
+        let enabled = sender.state != .on
+        preferencesService.autoSwitchToCameraFreeOnBattery = enabled
+        
+        // If already auto-paused on battery, immediately honor the new setting
+        if powerMonitor.isOnBattery && pausedEyeTrackingByBattery {
+            if enabled && !preferencesService.cameraFreeModeEnabled {
+                activatedCameraFreeByBattery = true
+                preferencesService.cameraFreeModeEnabled = true
+                // Give subtle visual confirmation shortly after menu closes
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                    guard let self = self, self.preferencesService.cameraFreeModeEnabled else { return }
+                    self.fadeService.pulseGentleFade()
+                }
+            } else if !enabled && activatedCameraFreeByBattery {
+                activatedCameraFreeByBattery = false
+                preferencesService.cameraFreeModeEnabled = false
+            }
+        }
+        refreshMenuAndIconStates()
+    }
+    
+    private func handlePowerStateChange(isOnBattery: Bool) {
+        if isOnBattery {
+            if preferencesService.autoPauseCameraOnBattery &&
+               preferencesService.eyeTrackingEnabled &&
+               !userOverrodeBatteryPause {
+                applyBatteryAutoPause()
+            }
+        } else {
+            // Plugged back into AC power
+            userOverrodeBatteryPause = false
+            
+            if activatedCameraFreeByBattery {
+                activatedCameraFreeByBattery = false
+                if preferencesService.cameraFreeModeEnabled {
+                    preferencesService.cameraFreeModeEnabled = false
+                }
+            }
+            
+            if pausedEyeTrackingByBattery {
+                pausedEyeTrackingByBattery = false
+                PermissionsService.shared.checkCameraAccess { [weak self] granted in
+                    DispatchQueue.main.async {
+                        guard let self = self else { return }
+                        if granted && !self.powerMonitor.isOnBattery {
+                            self.preferencesService.eyeTrackingEnabled = true
+                        }
+                        self.refreshMenuAndIconStates()
+                    }
+                }
+            }
+        }
+        refreshMenuAndIconStates()
+    }
+    
+    private func applyBatteryAutoPause() {
+        print("Unplugged from power - automatically turning off camera")
+        pausedEyeTrackingByBattery = true
+        stopEyeTrackingEngine()
+        preferencesService.eyeTrackingEnabled = false
+        
+        if preferencesService.autoSwitchToCameraFreeOnBattery {
+            activatedCameraFreeByBattery = true
+            preferencesService.cameraFreeModeEnabled = true
+            // Give subtle visual confirmation shortly after menu closes
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self = self, self.preferencesService.cameraFreeModeEnabled else { return }
+                self.fadeService.pulseGentleFade()
+            }
+        }
+        refreshMenuAndIconStates()
+    }
+    
+    private func stopEyeTrackingEngine() {
+        fadeDelayWorkItem?.cancel()
+        fadeDelayWorkItem = nil
+        eyeTrackingCancelBag.removeAll()
+        
+        if fadeService.isFaded {
+            fadeService.removeFade()
+        }
+        
+        eyeTrackingService?.stopTracking()
+        eyeTrackingService = nil
+        resetCameraSubmenu()
+    }
+    
+    private func refreshMenuAndIconStates() {
+        let onBattery = powerMonitor.isOnBattery
+        let cameraOn = preferencesService.eyeTrackingEnabled
+        let cameraFreeOn = preferencesService.cameraFreeModeEnabled
+        
+        eyeTrackingMenuItem?.state = cameraOn ? .on : .off
+        cameraFreeMenuItem?.state = cameraFreeOn ? .on : .off
+        autoPauseBatteryMenuItem?.state = preferencesService.autoPauseCameraOnBattery ? .on : .off
+        autoSwitchCameraFreeMenuItem?.state = preferencesService.autoSwitchToCameraFreeOnBattery ? .on : .off
+        
+        let powerLabel = onBattery ? "Battery" : "AC Power"
+        let statusText: String
+        if cameraOn {
+            statusText = "Status: Eye Tracking · \(powerLabel)"
+        } else if cameraFreeOn {
+            statusText = "Status: Camera-Free Mode · \(powerLabel)"
+        } else if pausedEyeTrackingByBattery && onBattery {
+            statusText = "Status: Camera Paused · On Battery"
+        } else {
+            statusText = "Status: Off · \(powerLabel)"
+        }
+        
+        if let summaryItem = statusSummaryItem {
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize, weight: .medium),
+                .foregroundColor: NSColor.secondaryLabelColor
+            ]
+            summaryItem.attributedTitle = NSAttributedString(string: statusText, attributes: attributes)
+        }
+        
+        if let button = statusItem.button {
+            button.toolTip = "BlinkMore — \(statusText.replacingOccurrences(of: "Status: ", with: ""))"
+            if cameraFreeOn {
+                if button.image != cameraFreeEyeImage {
+                    button.image = cameraFreeEyeImage
+                }
+            } else if !cameraOn {
+                if button.image != closedEyeImage {
+                    button.image = closedEyeImage
+                }
+            }
         }
     }
     
@@ -532,6 +832,7 @@ class StatusBarController {
                     
                     // Don't start tracking until service is fully initialized
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        guard self.preferencesService.eyeTrackingEnabled else { return }
                         self.eyeTrackingService?.startTracking()
                         
                         // Set up observers for eye state changes
@@ -543,16 +844,7 @@ class StatusBarController {
                 DispatchQueue.main.async {
                     // Disable eye tracking in preferences since we don't have permission
                     self.preferencesService.eyeTrackingEnabled = false
-                    
-                    // Update menu item state
-                    if let eyeTrackingItem = self.menu.items.first(where: { $0.title == "Enable Eye Tracking" }) {
-                        eyeTrackingItem.state = .off
-                    }
-                    
-                    // Set closed eye icon
-                    if let button = self.statusItem.button {
-                        button.image = self.closedEyeImage
-                    }
+                    self.refreshMenuAndIconStates()
                 }
             }
         }
@@ -659,11 +951,32 @@ class StatusBarController {
         }
     }
     
-    // Add a public method to start eye tracking after permissions are verified
-    func initializeEyeTrackingIfEnabled() {
-        if preferencesService.eyeTrackingEnabled {
+    // Initialize active reminder service at app launch, respecting battery protection
+    func initializeServicesOnLaunch() {
+        powerMonitor.refreshPowerState()
+        
+        if powerMonitor.isOnBattery &&
+           preferencesService.autoPauseCameraOnBattery &&
+           preferencesService.eyeTrackingEnabled {
+            applyBatteryAutoPause()
+            return
+        }
+        
+        if preferencesService.cameraFreeModeEnabled {
+            if preferencesService.eyeTrackingEnabled {
+                preferencesService.eyeTrackingEnabled = false
+            }
+            cameraFreeService.start()
+        } else if preferencesService.eyeTrackingEnabled {
             initializeEyeTracking()
         }
+        
+        refreshMenuAndIconStates()
+    }
+    
+    // Legacy compatibility helper
+    func initializeEyeTrackingIfEnabled() {
+        initializeServicesOnLaunch()
     }
     
     // Add this method to handle color selection
@@ -689,6 +1002,9 @@ class StatusBarController {
         // Cancel any pending fade operations
         fadeDelayWorkItem?.cancel()
         fadeDelayWorkItem = nil
+        
+        // Stop camera-free reminders
+        cameraFreeService.prepareForTermination()
         
         // Cancel all eye tracking subscriptions first
         eyeTrackingCancelBag.removeAll()
@@ -841,7 +1157,19 @@ struct HowItWorksView: View {
                     
                     HStack(alignment: .top) {
                         Text("•")
-                        Text("BlinkMoreFree is perfect for text-heavy tasks like reading––just know it uses a good chunk of your Mac's power.")
+                        Text("Auto-Pause Camera on Battery: automatically stops webcam tracking when unplugged to save battery, and resumes when plugged back in.")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    
+                    HStack(alignment: .top) {
+                        Text("•")
+                        Text("Camera-Free Mode (On the Go): zero-camera periodic gentle screen pulse using almost no power—ideal when working on battery.")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    
+                    HStack(alignment: .top) {
+                        Text("•")
+                        Text("BlinkMoreFree is perfect for text-heavy tasks like reading––just know webcam tracking uses extra power when enabled.")
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

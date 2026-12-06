@@ -43,6 +43,21 @@ class PreferencesService: ObservableObject {
     @Published var eyeTrackingEnabled: Bool = Constants.defaultEyeTrackingEnabled
     @Published var hasShownOnboarding: Bool = false
     @Published var selectedCameraID: String? = nil
+    @Published var autoPauseCameraOnBattery: Bool = Constants.defaultAutoPauseCameraOnBattery
+    @Published var autoSwitchToCameraFreeOnBattery: Bool = Constants.defaultAutoSwitchToCameraFreeOnBattery
+    @Published var cameraFreeModeEnabled: Bool = Constants.defaultCameraFreeModeEnabled
+    @Published var cameraFreeInterval: Double = Constants.defaultCameraFreeInterval {
+        didSet {
+            let clamped = min(Constants.maxCameraFreeInterval, max(Constants.minCameraFreeInterval, cameraFreeInterval))
+            let step = Constants.cameraFreeIntervalStep
+            let normalizedValue = round(clamped / step) * step
+            if normalizedValue != cameraFreeInterval {
+                DispatchQueue.main.async {
+                    self.cameraFreeInterval = normalizedValue
+                }
+            }
+        }
+    }
     
     @Published var earSensitivity: Double = Constants.defaultEARSensitivity {
         didSet {
@@ -115,6 +130,24 @@ class PreferencesService: ObservableObject {
             selectedCameraID = storedCameraID
         }
         
+        if let storedAutoPause = defaults.object(forKey: Constants.UserDefaultsKeys.autoPauseCameraOnBattery) as? Bool {
+            autoPauseCameraOnBattery = storedAutoPause
+        }
+        
+        if let storedAutoSwitch = defaults.object(forKey: Constants.UserDefaultsKeys.autoSwitchToCameraFreeOnBattery) as? Bool {
+            autoSwitchToCameraFreeOnBattery = storedAutoSwitch
+        }
+        
+        if let storedCameraFreeEnabled = defaults.object(forKey: Constants.UserDefaultsKeys.cameraFreeModeEnabled) as? Bool {
+            cameraFreeModeEnabled = storedCameraFreeEnabled
+        }
+        
+        if let storedCameraFreeInterval = defaults.object(forKey: Constants.UserDefaultsKeys.cameraFreeInterval) as? Double {
+            let clamped = min(Constants.maxCameraFreeInterval, max(Constants.minCameraFreeInterval, storedCameraFreeInterval))
+            let step = Constants.cameraFreeIntervalStep
+            cameraFreeInterval = round(clamped / step) * step
+        }
+        
         // Set up property observers
         setupPropertyObservers()
     }
@@ -178,6 +211,34 @@ class PreferencesService: ObservableObject {
             .dropFirst()
             .sink { [weak self] newValue in
                 self?.defaults.set(newValue, forKey: Constants.UserDefaultsKeys.selectedCameraID)
+            }
+            .store(in: &cancellables)
+            
+        $autoPauseCameraOnBattery
+            .dropFirst()
+            .sink { [weak self] newValue in
+                self?.defaults.set(newValue, forKey: Constants.UserDefaultsKeys.autoPauseCameraOnBattery)
+            }
+            .store(in: &cancellables)
+            
+        $autoSwitchToCameraFreeOnBattery
+            .dropFirst()
+            .sink { [weak self] newValue in
+                self?.defaults.set(newValue, forKey: Constants.UserDefaultsKeys.autoSwitchToCameraFreeOnBattery)
+            }
+            .store(in: &cancellables)
+            
+        $cameraFreeModeEnabled
+            .dropFirst()
+            .sink { [weak self] newValue in
+                self?.defaults.set(newValue, forKey: Constants.UserDefaultsKeys.cameraFreeModeEnabled)
+            }
+            .store(in: &cancellables)
+            
+        $cameraFreeInterval
+            .dropFirst()
+            .sink { [weak self] newValue in
+                self?.defaults.set(newValue, forKey: Constants.UserDefaultsKeys.cameraFreeInterval)
             }
             .store(in: &cancellables)
     }

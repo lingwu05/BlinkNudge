@@ -63,6 +63,18 @@ struct OnboardingView: View {
             .buttonStyle(PlainButtonStyle())
             
             Button(action: {
+                preferences.eyeTrackingEnabled = false
+                preferences.cameraFreeModeEnabled = true
+                preferences.hasShownOnboarding = true
+                isPresented = false
+            }) {
+                Text("Use Camera-Free Mode (On the Go)")
+                    .font(.subheadline)
+                    .foregroundColor(.blue)
+            }
+            .buttonStyle(PlainButtonStyle())
+            
+            Button(action: {
                 preferences.hasShownOnboarding = true
                 isPresented = false
             }) {

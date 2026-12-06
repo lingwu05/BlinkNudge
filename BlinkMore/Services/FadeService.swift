@@ -23,6 +23,10 @@ class FadeService: ObservableObject {
     private var fadeTimeoutTimer: Timer?
     private let fadeTimeoutInterval: TimeInterval = Constants.fadeTimeoutDuration
     
+    // Gentle pulse tracking for Camera-Free Mode
+    private var isPulsing: Bool = false
+    private var pulseWorkItems: [DispatchWorkItem] = []
+    
     private init() {
         // Initialize fade windows for each screen
         setupFadeWindows()
@@ -149,6 +153,10 @@ class FadeService: ObservableObject {
     }
     
     func applyFade(immediately: Bool = false) {
+        // Cancel any ongoing gentle pulse before applying camera fade
+        cancelPulseTimersOnly()
+        isPulsing = false
+        
         // Remove guard since we want to be able to call this repeatedly while holding
         
         isFaded = true
@@ -188,6 +196,10 @@ class FadeService: ObservableObject {
     }
     
     func removeFade() {
+        // Cancel any gentle pulse timers as well
+        cancelPulseTimersOnly()
+        isPulsing = false
+        
         // Remove guard since we want to be able to call this repeatedly when releasing
         
         isFaded = false
@@ -331,6 +343,102 @@ class FadeService: ObservableObject {
                 }
             }
         }
+    }
+    
+    // MARK: - Camera-Free Gentle Pulse
+    
+    /// Performs a brief, gentle screen-dim pulse that automatically fades back to clear.
+    /// Does not trigger the eye-tracking fade timeout timer.
+    func pulseGentleFade(
+        peakOpacity: Double = Constants.cameraFreePulsePeakOpacity,
+        fadeInDuration: Double = Constants.cameraFreePulseFadeIn,
+        holdDuration: Double = Constants.cameraFreePulseHold,
+        fadeOutDuration: Double = Constants.cameraFreePulseFadeOut
+    ) {
+        // Don't interfere with an active camera-based fade
+        guard !isFaded else { return }
+        
+        cancelPulseTimersOnly()
+        isPulsing = true
+        
+        let fadeColor = preferencesService.fadeColor
+        ensureFadeWindowsAreProperlyPositioned()
+        
+        fadeWindows.forEach { window in
+            window.level = NSWindow.Level(Int(CGWindowLevelForKey(.maximumWindow)))
+            if let hostingView = window.contentView as? NSHostingView<FadeView> {
+                hostingView.rootView = FadeView(
+                    opacity: .constant(0.0),
+                    color: fadeColor,
+                    animationDuration: 0.0
+                )
+            }
+            if !window.isVisible {
+                window.orderFront(nil)
+            }
+        }
+        
+        let fadeInItem = DispatchWorkItem { [weak self] in
+            guard let self = self, self.isPulsing, !self.isFaded else { return }
+            self.fadeWindows.forEach { window in
+                if let hostingView = window.contentView as? NSHostingView<FadeView> {
+                    hostingView.rootView = FadeView(
+                        opacity: .constant(peakOpacity),
+                        color: self.preferencesService.fadeColor,
+                        animationDuration: fadeInDuration
+                    )
+                }
+            }
+        }
+        
+        let fadeOutItem = DispatchWorkItem { [weak self] in
+            guard let self = self, self.isPulsing, !self.isFaded else { return }
+            self.fadeWindows.forEach { window in
+                if let hostingView = window.contentView as? NSHostingView<FadeView> {
+                    hostingView.rootView = FadeView(
+                        opacity: .constant(0.0),
+                        color: self.preferencesService.fadeColor,
+                        animationDuration: fadeOutDuration,
+                        onAnimationComplete: { [weak self, weak window] in
+                            guard let self = self, !self.isFaded, !self.isPulsing, let window = window else { return }
+                            window.level = NSWindow.Level(Int(CGWindowLevelForKey(.normalWindow)) - 1)
+                            if window.isVisible {
+                                window.orderOut(nil)
+                            }
+                        }
+                    )
+                }
+            }
+            self.isPulsing = false
+        }
+        
+        pulseWorkItems = [fadeInItem, fadeOutItem]
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: fadeInItem)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05 + fadeInDuration + holdDuration, execute: fadeOutItem)
+    }
+    
+    func cancelGentlePulse() {
+        let wasPulsing = isPulsing
+        cancelPulseTimersOnly()
+        isPulsing = false
+        
+        if wasPulsing && !isFaded {
+            removeFade()
+            // Ensure windows are hidden even if opacity had not yet changed from 0.0
+            fadeWindows.forEach { window in
+                if let hostingView = window.contentView as? NSHostingView<FadeView>,
+                   hostingView.rootView.opacity == 0.0,
+                   window.isVisible {
+                    window.level = NSWindow.Level(Int(CGWindowLevelForKey(.normalWindow)) - 1)
+                    window.orderOut(nil)
+                }
+            }
+        }
+    }
+    
+    private func cancelPulseTimersOnly() {
+        pulseWorkItems.forEach { $0.cancel() }
+        pulseWorkItems.removeAll()
     }
     
     // MARK: - Fade Timeout Handling
