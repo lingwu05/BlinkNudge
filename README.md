@@ -22,7 +22,21 @@ If you like the free version consider [BlinkMore](http://oxremy.github.io/BuyBli
 - Uses Mac's built-in front facing camera 
 
 ## Install
-Download the BlinkMoreFree.dmg file above. 
+
+### Download Prebuilt Release (Apple Silicon, macOS 14+)
+1. Go to [**Releases**](https://github.com/lingwu05/BlinkMore/releases/latest) and download **`BlinkMore-v1.1-arm64.dmg`**.
+2. Open the DMG and drag **`BlinkMore.app`** into **`Applications`**.
+3. Since this community fork is ad-hoc signed (not notarized with a paid Apple Developer ID), if macOS blocks the first launch, either go to **System Settings → Privacy & Security → Open Anyway**, or run:
+   ```bash
+   xattr -cr /Applications/BlinkMore.app
+   ```
+
+### Build from Source
+```bash
+git clone https://github.com/lingwu05/BlinkMore.git
+cd BlinkMore
+./build.sh
+```
 
 ## Privacy
 
@@ -36,4 +50,4 @@ Everything happens right on your Mac—no data leaves your device or sticks arou
 
 ## Credits
 
-Made with ❤️ by [oxremy](https://github.com/oxremy) and AI (Grok/Claude)
+Original project by [oxremy](https://github.com/oxremy). Battery Protection & Camera-Free Mode fork maintained by [lingwu](https://github.com/lingwu05/BlinkMore) under the MIT License.
