@@ -1,5 +1,7 @@
+<p align="center"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
+
 <details>
-<summary>☕ <b>Sponsor BlinkNudge / 赞助作者（微信支付）</b></summary>
+<summary>☕ <b>Sponsor BlinkNudge (WeChat Pay)</b></summary>
 <br>
 <img src="windows/assets/sponsor_wechat.jpg" alt="WeChat Pay sponsor QR code" width="220">
 </details>

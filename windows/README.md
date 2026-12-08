@@ -1,3 +1,5 @@
+<p align="center"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
+
 # BlinkNudge for Windows
 
 BlinkNudge for Windows is a system-tray app that fades your screen when you stare too long without
