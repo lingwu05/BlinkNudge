@@ -1,4 +1,4 @@
-# PyInstaller spec for BlinkMore (Windows). Build with:  build.bat
+# PyInstaller spec for BlinkNudge (Windows). Build with:  build.bat
 from PyInstaller.utils.hooks import collect_dynamic_libs, collect_data_files
 
 datas = [("assets", "assets")]
@@ -25,9 +25,9 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, [],
     exclude_binaries=True,
-    name="BlinkMore",
-    icon="assets/BlinkMore.ico",
+    name="BlinkNudge",
+    icon="assets/BlinkNudge.ico",
     console=False,
     upx=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="BlinkMore", upx=False)
+coll = COLLECT(exe, a.binaries, a.datas, name="BlinkNudge", upx=False)

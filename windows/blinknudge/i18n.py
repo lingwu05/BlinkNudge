@@ -28,7 +28,7 @@ _ZH = {
     "how_it_works": "使用说明",
     "sponsor": "☕ 赞助作者",
     "github": "GitHub 项目主页",
-    "credit": "Windows 移植 by lingwu · 原作 oxremy",
+    "credit": "BlinkNudge by lingwu · 基于 oxremy 的 BlinkMore",
     "quit": "退出",
     "seconds": "{n} 秒",
     "colors": {
@@ -38,10 +38,10 @@ _ZH = {
     "camera_error_title": "无法打开摄像头",
     "camera_error": "无法打开摄像头，可能被其他程序占用，或在 设置 → 隐私和安全性 → 摄像头 中被禁止。",
     "timeout_notice": "屏幕持续变暗超过 6 秒，眼动追踪已自动关闭。",
-    "welcome": "BlinkMore 已在托盘运行。右键图标打开菜单，开启「眼动追踪」或「无摄像头模式」。",
-    "help_title": "BlinkMore 使用说明",
+    "welcome": "BlinkNudge 已在托盘运行。右键图标打开菜单，开启「眼动追踪」或「无摄像头模式」。",
+    "help_title": "BlinkNudge 使用说明",
     "help": (
-        "BlinkMore 通过摄像头检测你是否眨眼。\n\n"
+        "BlinkNudge 通过摄像头检测你是否眨眼。\n\n"
         "• 盯着屏幕太久不眨眼，屏幕会慢慢变暗；眨一下眼立刻恢复。\n"
         "• 变暗持续 6 秒仍未眨眼（比如人走开了），会自动关闭眼动追踪。\n"
         "• 无摄像头模式：不用摄像头，按固定间隔让屏幕轻轻暗一下，提醒眨眼，几乎不耗电。\n"
@@ -49,7 +49,7 @@ _ZH = {
         "隐私：所有画面只在本机内存中处理，不保存、不上传。"
     ),
     "sponsor_title": "赞助作者",
-    "sponsor_text": "如果 BlinkMore 对你的眼睛有帮助，欢迎请作者喝杯咖啡 ☕",
+    "sponsor_text": "如果 BlinkNudge 对你的眼睛有帮助，欢迎请作者喝杯咖啡 ☕",
     "sponsor_missing": "赞助二维码暂未提供，感谢你的心意！",
     "close": "关闭",
 }
@@ -80,7 +80,7 @@ _EN = {
     "how_it_works": "How It Works",
     "sponsor": "☕ Sponsor",
     "github": "GitHub Project",
-    "credit": "Windows port by lingwu · Based on oxremy",
+    "credit": "BlinkNudge by lingwu · Based on oxremy's BlinkMore",
     "quit": "Quit",
     "seconds": "{n}s",
     "colors": {
@@ -90,10 +90,10 @@ _EN = {
     "camera_error_title": "Camera unavailable",
     "camera_error": "Could not open the camera. It may be in use by another app, or blocked in Settings → Privacy & security → Camera.",
     "timeout_notice": "Screen stayed faded for 6 s, eye tracking was turned off.",
-    "welcome": "BlinkMore is running in the system tray. Right-click the icon to enable Eye Tracking or Camera-Free Mode.",
-    "help_title": "How BlinkMore Works",
+    "welcome": "BlinkNudge is running in the system tray. Right-click the icon to enable Eye Tracking or Camera-Free Mode.",
+    "help_title": "How BlinkNudge Works",
     "help": (
-        "BlinkMore uses your webcam to detect blinks.\n\n"
+        "BlinkNudge uses your webcam to detect blinks.\n\n"
         "• Stare too long without blinking and the screen slowly fades. Blink to restore it instantly.\n"
         "• If the fade lasts 6 s with no blink (e.g. you walked away), eye tracking turns off.\n"
         "• Camera-Free Mode: no camera; a gentle periodic dim reminds you to blink. Nearly zero power.\n"
@@ -101,7 +101,7 @@ _EN = {
         "Privacy: frames are processed in memory on this PC only. Nothing is saved or uploaded."
     ),
     "sponsor_title": "Sponsor",
-    "sponsor_text": "If BlinkMore helps your eyes, consider buying the author a coffee ☕",
+    "sponsor_text": "If BlinkNudge helps your eyes, consider buying the author a coffee ☕",
     "sponsor_missing": "Sponsor QR code not available yet. Thanks for the thought!",
     "close": "Close",
 }

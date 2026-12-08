@@ -1,4 +1,4 @@
-"""JSON-backed preferences stored in %APPDATA%\\BlinkMore\\settings.json."""
+"""JSON-backed preferences stored in %APPDATA%\\BlinkNudge\\settings.json."""
 import json
 import os
 import threading
@@ -25,6 +25,14 @@ def config_dir() -> Path:
     base = os.environ.get("APPDATA") or str(Path.home())
     path = Path(base) / C.APP_NAME
     path.mkdir(parents=True, exist_ok=True)
+    # One-time migration from the pre-rename "BlinkMore" Windows build
+    legacy = Path(base) / "BlinkMore" / "settings.json"
+    target = path / "settings.json"
+    if legacy.exists() and not target.exists():
+        try:
+            target.write_bytes(legacy.read_bytes())
+        except OSError:
+            pass
     return path
 
 

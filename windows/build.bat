@@ -1,5 +1,5 @@
 @echo off
-REM One-command Windows build: produces dist\BlinkMore\BlinkMore.exe and dist\BlinkMore-win-x64.zip
+REM One-command Windows build: produces dist\BlinkNudge\BlinkNudge.exe and dist\BlinkNudge-win-x64.zip
 setlocal
 cd /d "%~dp0"
 
@@ -17,11 +17,11 @@ if not exist assets\face_landmarker.task (
     curl -sSL -o assets\face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task || goto :error
 )
 
-.venv\Scripts\python -m PyInstaller --noconfirm --clean BlinkMore.spec || goto :error
-powershell -NoProfile -Command "Compress-Archive -Force -Path dist\BlinkMore -DestinationPath dist\BlinkMore-win-x64.zip" || goto :error
+.venv\Scripts\python -m PyInstaller --noconfirm --clean BlinkNudge.spec || goto :error
+powershell -NoProfile -Command "Compress-Archive -Force -Path dist\BlinkNudge -DestinationPath dist\BlinkNudge-win-x64.zip" || goto :error
 
 echo.
-echo Done: dist\BlinkMore\BlinkMore.exe
+echo Done: dist\BlinkNudge\BlinkNudge.exe
 exit /b 0
 
 :error

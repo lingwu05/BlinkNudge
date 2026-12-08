@@ -1,58 +1,65 @@
 <details>
-<summary>☕ <b>Sponsor this fork / 赞助作者（微信支付）</b></summary>
+<summary>☕ <b>Sponsor BlinkNudge / 赞助作者（微信支付）</b></summary>
 <br>
 <img src="windows/assets/sponsor_wechat.jpg" alt="WeChat Pay sponsor QR code" width="220">
 </details>
 
-![BlinkMoreFree Screenshot](BlinkMoreFreeScreenCap.png "BlinkMoreFree")
+![BlinkNudge Screenshot](BlinkMoreFreeScreenCap.png "BlinkNudge")
 
-# BlinkMoreFree (Fork by lingwu)
+# BlinkNudge
 
-BlinkMoreFree is an open source macOS menu bar application that helps reduce eye strain by fading your screen when you stare at it for too long without blinking. Using automated eye-tracking and customized settings to encourage you to blink more.
+BlinkNudge is an open source macOS menu bar and Windows system tray app that helps reduce eye strain. It fades your screen when you stare at it for too long without blinking, using automated eye tracking and customizable settings to encourage you to blink more.
 
-## Enhancements in This Fork
+BlinkNudge is a fork of [BlinkMoreFree](https://github.com/oxremy) by oxremy. It adds Windows support, battery-aware camera control and a camera-free reminder mode.
 
-- **Auto-Pause Camera on Battery (`Battery Protection`)**: Monitors macOS AC/Battery power via `IOKit`. Automatically turns off the webcam when unplugged to save battery and resumes eye tracking when plugged back in.
-- **Camera-Free Mode (`On the Go`)**: Zero-camera periodic gentle blink pulse (~22% opacity fade-in/out) with configurable interval (`5s–60s`, default `15s`), automatic sleep/idle pause, and virtually zero CPU/battery usage.
-- **Auto-Switch to Camera-Free on Battery**: Optional toggle to seamlessly switch from camera eye-tracking to Camera-Free Mode whenever power is unplugged, and switch back on AC power.
-- **One-Command Local Build**: Run `./build.sh` (requires Xcode Command Line Tools on Apple Silicon) to build `build/BlinkMore.app` from source.
-- **🪟 Windows Version**: A native system-tray port for Windows 10/11 with the same eye tracking, Camera-Free Mode and Battery Protection. It also works across multiple monitors. See [`windows/README.md`](windows/README.md).
+## What's New in BlinkNudge
 
-# BlinkMore
-If you like the free version consider [BlinkMore](http://oxremy.github.io/BuyBlinkMore/). Main difference: eye tracking turns on/off based on the app you are using, saving energy by only turning on for apps you choose. I like to use with text-heavy tasks like reading/research. 
+- **🪟 Windows Version**: A native system-tray app for Windows 10/11 with the same eye tracking, Camera-Free Mode and Battery Protection. It also works across multiple monitors. See [`windows/README.md`](windows/README.md).
+- **Auto-Pause Camera on Battery (`Battery Protection`)**: Watches whether the computer is on AC or battery power. It turns the webcam off when you unplug to save battery and resumes eye tracking when you plug back in.
+- **Camera-Free Mode (`On the Go`)**: Without using the camera, the screen gently dims (~22% opacity) at an interval you choose (`5s–60s`, default `15s`). It pauses automatically during sleep and idle time and uses almost no CPU or battery.
+- **Auto-Switch to Camera-Free on Battery**: An optional setting that switches from camera eye tracking to Camera-Free Mode when you unplug, and back to eye tracking on AC power.
+- **One-Command Local Build**: On macOS, run `./build.sh` to build `build/BlinkNudge.app` (requires Xcode Command Line Tools on Apple Silicon). On Windows, run `windows\build.bat`.
+
+## Love the original?
+
+BlinkNudge builds on oxremy's work. Check out oxremy's paid app [BlinkMore](http://oxremy.github.io/BuyBlinkMore/), which turns eye tracking on and off based on the app you're using, so the camera only runs in the apps you choose.
 
 ## Requirements
 
-- macOS 14 (Sonoma) or later 
-- Uses Mac's built-in front facing camera 
+- **macOS**: macOS 14 (Sonoma) or later, plus the Mac's built-in front-facing camera
+- **Windows**: Windows 10/11 x64 and any webcam (Camera-Free Mode works without one)
 
 ## Install
 
-### Download Prebuilt Release (Apple Silicon, macOS 14+)
-1. Go to [**Releases**](https://github.com/lingwu05/BlinkMore/releases/latest) and download **`BlinkMore-v1.1-arm64.dmg`**.
-2. Open the DMG and drag **`BlinkMore.app`** into **`Applications`**.
-3. Since this community fork is ad-hoc signed (not notarized with a paid Apple Developer ID), if macOS blocks the first launch, either go to **System Settings → Privacy & Security → Open Anyway**, or run:
+### macOS: Download a Prebuilt Release (Apple Silicon, macOS 14+)
+1. Go to [**Releases**](https://github.com/lingwu05/BlinkMore/releases/latest) and download the latest `arm64.dmg`. The v1.1 release is still named `BlinkMore-v1.1-arm64.dmg`.
+2. Open the DMG and drag the app into **`Applications`**.
+3. This fork is ad-hoc signed, not notarized with a paid Apple Developer ID. If macOS blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway**, or run:
    ```bash
-   xattr -cr /Applications/BlinkMore.app
+   xattr -cr /Applications/BlinkNudge.app
    ```
+
+### Windows
+Download `BlinkNudge-win-x64.zip` from [**Releases**](https://github.com/lingwu05/BlinkMore/releases/latest), unzip it and run `BlinkNudge.exe`. See [`windows/README.md`](windows/README.md) for details.
 
 ### Build from Source
 ```bash
 git clone https://github.com/lingwu05/BlinkMore.git
 cd BlinkMore
-./build.sh
+./build.sh            # macOS
+windows\build.bat     # Windows
 ```
 
 ## Privacy
 
-Everything happens right on your Mac—no data leaves your device or sticks around after you close the app. No accounts or personal information needed.
+Everything happens on your computer. No data leaves your device, and nothing is kept after you close the app. No accounts or personal information are needed.
 
-## Tips for Best Experience 
+## Tips for Best Experience
 
-- Make sure your Mac's camera has a clear view of your eyes (heads-up: glasses at certain angles may have reflections that obstruct camera view).
-- Consider the angle of your camera. Blink detection may not work at extreme angles, like laying in bed with Mac on your lap.
-- BlinkMoreFree is perfect for text-heavy tasks like reading––just know it uses a good chunk of your Mac's power.
+- Make sure your camera has a clear view of your eyes. Glasses at some angles can reflect light and block the camera's view.
+- Consider the angle of your camera. Blink detection may not work at extreme angles, for example lying in bed with the laptop on your lap.
+- BlinkNudge works well for text-heavy tasks like reading. Webcam tracking uses extra power, so try Camera-Free Mode when you're on battery.
 
 ## Credits
 
-Original project by [oxremy](https://github.com/oxremy). Battery Protection & Camera-Free Mode fork maintained by [lingwu](https://github.com/lingwu05/BlinkMore) under the MIT License.
+BlinkNudge is based on [BlinkMoreFree](https://github.com/oxremy) by [oxremy](https://github.com/oxremy). The Windows port, Battery Protection and Camera-Free Mode are maintained by [lingwu](https://github.com/lingwu05/BlinkMore). Released under the MIT License.

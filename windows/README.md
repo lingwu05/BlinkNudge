@@ -1,6 +1,6 @@
-# BlinkMore for Windows
+# BlinkNudge for Windows
 
-A Windows port of BlinkMore: a system-tray app that fades your screen when you stare too long without
+BlinkNudge for Windows is a system-tray app that fades your screen when you stare too long without
 blinking. It includes this fork's Battery Protection and Camera-Free (On the Go) modes.
 
 ## Features
@@ -20,8 +20,8 @@ blinking. It includes this fork's Battery Protection and Camera-Free (On the Go)
 
 ## Install (prebuilt)
 
-1. Download `BlinkMore-win-x64.zip` from [Releases](https://github.com/lingwu05/BlinkMore/releases) and unzip it anywhere.
-2. Run `BlinkMore.exe`. An eye icon appears in the system tray. Right-click it for the menu.
+1. Download `BlinkNudge-win-x64.zip` from [Releases](https://github.com/lingwu05/BlinkMore/releases) and unzip it anywhere.
+2. Run `BlinkNudge.exe`. An eye icon appears in the system tray. Right-click it for the menu.
 3. The build isn't code-signed, so SmartScreen may warn you the first time you run it. Click **More info → Run anyway**.
 
 ## Build from source
@@ -32,16 +32,16 @@ build.bat
 ```
 
 The build uses `uv` if it is installed and falls back to `py -3.12`. It downloads the MediaPipe model and produces
-`dist\BlinkMore\BlinkMore.exe` plus `dist\BlinkMore-win-x64.zip`.
+`dist\BlinkNudge\BlinkNudge.exe` plus `dist\BlinkNudge-win-x64.zip`.
 
 To run it during development:
 
 ```bat
 cd windows
-.venv\Scripts\python -m blinkmore
+.venv\Scripts\python -m blinknudge
 ```
 
-To check the packaged camera pipeline: `BlinkMore.exe --selftest result.txt`
+To check the packaged camera pipeline: `BlinkNudge.exe --selftest result.txt`
 
 ## How it maps to the macOS code
 
@@ -52,7 +52,7 @@ To check the packaged camera pipeline: `BlinkMore.exe --selftest result.txt`
 | `StatusBarController` (NSStatusItem) | `app.py` (pystray tray menu) |
 | `PowerMonitorService` (IOKit) | `winapi.is_on_battery()` (`GetSystemPowerStatus`) |
 | `CGEventSource` idle time | `GetLastInputInfo` |
-| UserDefaults | `%APPDATA%\BlinkMore\settings.json` |
+| UserDefaults | `%APPDATA%\BlinkNudge\settings.json` |
 
 ## Privacy
 

@@ -1,4 +1,4 @@
-"""Full-screen click-through fade overlay. Port of BlinkMore/Services/FadeService.swift.
+"""Full-screen click-through fade overlay. Port of BlinkNudge/Services/FadeService.swift.
 
 A single borderless, topmost, layered Tk window spans the whole virtual desktop (all monitors).
 It ignores mouse input (WS_EX_TRANSPARENT) and never steals focus (WS_EX_NOACTIVATE).

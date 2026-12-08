@@ -35,7 +35,7 @@ def _tinted_icon(name: str, light_taskbar: bool) -> Image.Image:
     return tinted.resize((64, 64), Image.LANCZOS)
 
 
-class BlinkMoreApp:
+class BlinkNudgeApp:
     def __init__(self):
         winapi.enable_dpi_awareness()
         self.prefs = Preferences()
@@ -43,7 +43,7 @@ class BlinkMoreApp:
         self.root.withdraw()
         self.root.title(C.APP_NAME)
         try:
-            self.root.iconbitmap(resource_path("assets", "BlinkMore.ico"))
+            self.root.iconbitmap(resource_path("assets", "BlinkNudge.ico"))
         except tk.TclError:
             pass
         self.overlay = FadeOverlay(self.root)
@@ -384,7 +384,7 @@ class BlinkMoreApp:
         win.resizable(False, False)
         win.attributes("-topmost", True)
         try:
-            win.iconbitmap(resource_path("assets", "BlinkMore.ico"))
+            win.iconbitmap(resource_path("assets", "BlinkNudge.ico"))
         except tk.TclError:
             pass
         tk.Label(win, text=t("sponsor_text"), font=("Microsoft YaHei UI", 11), wraplength=320,

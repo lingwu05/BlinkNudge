@@ -1,6 +1,6 @@
 """Constants mirrored from the macOS version (BlinkMore/Utilities/Constants.swift)."""
 
-APP_NAME = "BlinkMore"
+APP_NAME = "BlinkNudge"
 APP_VERSION = "1.1.0-win"
 AUTHOR_URL = "https://github.com/lingwu05/BlinkMore"
 

@@ -241,7 +241,7 @@ class StatusBarController {
             .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .regular),
             .foregroundColor: NSColor.labelColor
         ]
-        let creditAttributedTitle = NSAttributedString(string: "Forked by lingwu · Based on oxremy", attributes: creditAttributes)
+        let creditAttributedTitle = NSAttributedString(string: "BlinkNudge by lingwu · Based on oxremy's BlinkMore", attributes: creditAttributes)
         creditItem.attributedTitle = creditAttributedTitle
         creditItem.target = self
         menu.addItem(creditItem)
@@ -807,7 +807,7 @@ class StatusBarController {
         }
         
         if let button = statusItem.button {
-            button.toolTip = "BlinkMore — \(statusText.replacingOccurrences(of: "Status: ", with: ""))"
+            button.toolTip = "BlinkNudge — \(statusText.replacingOccurrences(of: "Status: ", with: ""))"
             if cameraFreeOn {
                 if button.image != cameraFreeEyeImage {
                     button.image = cameraFreeEyeImage
@@ -1100,7 +1100,7 @@ struct HowItWorksView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("BlinkMoreFree is an open source macOS menu bar application that helps reduce eye strain by fading your screen when you stare at it for too long without blinking. Using automated eye-tracking and customized settings to encourage you to blink more.")
+                Text("BlinkNudge is an open source macOS menu bar application that helps reduce eye strain by fading your screen when you stare at it for too long without blinking. Using automated eye-tracking and customized settings to encourage you to blink more.")
                     .font(.system(size: 14, weight: .semibold))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -1169,7 +1169,7 @@ struct HowItWorksView: View {
                     
                     HStack(alignment: .top) {
                         Text("•")
-                        Text("BlinkMoreFree is perfect for text-heavy tasks like reading––just know webcam tracking uses extra power when enabled.")
+                        Text("BlinkNudge is perfect for text-heavy tasks like reading––just know webcam tracking uses extra power when enabled.")
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

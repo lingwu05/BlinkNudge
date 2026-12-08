@@ -1,6 +1,6 @@
 """Webcam blink detection: OpenCV capture + MediaPipe Face Landmarker + Eye Aspect Ratio.
 
-Port of BlinkMore/Services/EyeTrackingService.swift (Apple Vision -> MediaPipe).
+Port of BlinkNudge/Services/EyeTrackingService.swift (Apple Vision -> MediaPipe).
 """
 import math
 import os

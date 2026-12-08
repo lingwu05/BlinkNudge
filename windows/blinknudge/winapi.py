@@ -121,7 +121,7 @@ def get_parent(hwnd):
 _mutex_handle = None
 
 
-def acquire_single_instance(name="Local\\BlinkMoreWindowsSingleton") -> bool:
+def acquire_single_instance(name="Local\\BlinkNudgeWindowsSingleton") -> bool:
     global _mutex_handle
     kernel32.CreateMutexW.restype = wintypes.HANDLE
     _mutex_handle = kernel32.CreateMutexW(None, False, name)
@@ -141,14 +141,14 @@ def taskbar_uses_light_theme() -> bool:
 
 # ---------------------------------------------------------------- Autostart (HKCU Run)
 _RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-_RUN_NAME = "BlinkMore"
+_RUN_NAME = "BlinkNudge"
 
 
 def _launch_command() -> str:
     if getattr(sys, "frozen", False):
         return f'"{sys.executable}"'
     pythonw = sys.executable.replace("python.exe", "pythonw.exe")
-    return f'"{pythonw}" -m blinkmore'
+    return f'"{pythonw}" -m blinknudge'
 
 
 def autostart_enabled() -> bool:

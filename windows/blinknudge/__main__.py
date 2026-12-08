@@ -4,7 +4,7 @@ from . import winapi
 
 
 def selftest(out_path: str):
-    """`BlinkMore.exe --selftest out.txt`: load the model, read the camera for 3 s, report EAR stats."""
+    """`BlinkNudge.exe --selftest out.txt`: load the model, read the camera for 3 s, report EAR stats."""
     import time
     from .eye_tracking import EyeTracker, list_cameras
     errors, changes = [], []
@@ -26,8 +26,8 @@ def main():
         return
     if not winapi.acquire_single_instance():
         sys.exit(0)
-    from .app import BlinkMoreApp
-    BlinkMoreApp().run()
+    from .app import BlinkNudgeApp
+    BlinkNudgeApp().run()
 
 
 if __name__ == "__main__":
