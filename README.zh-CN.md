@@ -34,7 +34,7 @@ BlinkNudge 建立在 oxremy 的工作之上。欢迎看看 oxremy 的付费版 [
 ## 安装
 
 ### macOS：下载预编译版本（Apple Silicon，macOS 14+）
-1. 打开 [**Releases**](https://github.com/lingwu05/BlinkNudge/releases/latest)，下载 `BlinkMore-v1.1-arm64.dmg`。Mac 版在下次发布前暂时沿用旧名字。
+1. 打开 [**Releases**](https://github.com/lingwu05/BlinkNudge/releases/latest)，下载 `BlinkNudge-v1.2.0-arm64.dmg`。
 2. 打开 DMG，把 App 拖进 **`应用程序`** 文件夹。
 3. 这个版本是 ad-hoc 签名的，没有经过 Apple 付费开发者账号公证。如果 macOS 阻止首次打开，请到 **系统设置 → 隐私与安全性 → 仍要打开**，或者运行：
    ```bash

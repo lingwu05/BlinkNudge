@@ -34,7 +34,7 @@ BlinkNudge builds on oxremy's work. Check out oxremy's paid app [BlinkMore](http
 ## Install
 
 ### macOS: Download a Prebuilt Release (Apple Silicon, macOS 14+)
-1. Go to [**Releases**](https://github.com/lingwu05/BlinkNudge/releases/latest) and download `BlinkMore-v1.1-arm64.dmg`. The macOS build still uses the old name until the next Mac release.
+1. Go to [**Releases**](https://github.com/lingwu05/BlinkNudge/releases/latest) and download `BlinkNudge-v1.2.0-arm64.dmg`.
 2. Open the DMG and drag the app into **`Applications`**.
 3. This build is ad-hoc signed, not notarized with a paid Apple Developer ID. If macOS blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway**, or run:
    ```bash

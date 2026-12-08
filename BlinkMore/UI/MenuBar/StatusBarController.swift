@@ -575,7 +575,7 @@ class StatusBarController {
             defer: false
         )
         
-        window.title = "How BlinkMore Works"
+        window.title = "How BlinkNudge Works"
         window.isFloatingPanel = true
         window.becomesKeyOnlyIfNeeded = true
         window.level = NSWindow.Level.floating
