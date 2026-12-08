@@ -12,6 +12,7 @@ BlinkMoreFree is an open source macOS menu bar application that helps reduce eye
 - **Camera-Free Mode (`On the Go`)**: Zero-camera periodic gentle blink pulse (~22% opacity fade-in/out) with configurable interval (`5s–60s`, default `15s`), automatic sleep/idle pause, and virtually zero CPU/battery usage.
 - **Auto-Switch to Camera-Free on Battery**: Optional toggle to seamlessly switch from camera eye-tracking to Camera-Free Mode whenever power is unplugged, and switch back on AC power.
 - **One-Command Local Build**: Run `./build.sh` (requires Xcode Command Line Tools on Apple Silicon) to build `build/BlinkMore.app` from source.
+- **🪟 Windows Version**: A native system-tray port for Windows 10/11 with the same eye tracking, Camera-Free Mode and Battery Protection. It also works across multiple monitors. See [`windows/README.md`](windows/README.md).
 
 # BlinkMore
 If you like the free version consider [BlinkMore](http://oxremy.github.io/BuyBlinkMore/). Main difference: eye tracking turns on/off based on the app you are using, saving energy by only turning on for apps you choose. I like to use with text-heavy tasks like reading/research. 
