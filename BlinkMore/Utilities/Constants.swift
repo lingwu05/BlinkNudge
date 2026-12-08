@@ -65,5 +65,5 @@ enum Constants {
     static let fadeTimeoutDuration: Double = 6.0 // Auto-disable eye tracking after 6 seconds of continuous fade
     
     // URLs
-    static let authorURL = URL(string: "https://github.com/lingwu05/BlinkMore")!
+    static let authorURL = URL(string: "https://github.com/lingwu05/BlinkNudge")!
 } 

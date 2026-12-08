@@ -1,7 +1,7 @@
 # BlinkNudge for Windows
 
 BlinkNudge for Windows is a system-tray app that fades your screen when you stare too long without
-blinking. It includes this fork's Battery Protection and Camera-Free (On the Go) modes.
+blinking. It includes BlinkNudge's Battery Protection and Camera-Free (On the Go) modes.
 
 ## Features
 
@@ -20,7 +20,7 @@ blinking. It includes this fork's Battery Protection and Camera-Free (On the Go)
 
 ## Install (prebuilt)
 
-1. Download `BlinkNudge-win-x64.zip` from [Releases](https://github.com/lingwu05/BlinkMore/releases) and unzip it anywhere.
+1. Download `BlinkNudge-win-x64.zip` from [Releases](https://github.com/lingwu05/BlinkNudge/releases) and unzip it anywhere.
 2. Run `BlinkNudge.exe`. An eye icon appears in the system tray. Right-click it for the menu.
 3. The build isn't code-signed, so SmartScreen may warn you the first time you run it. Click **More info → Run anyway**.
 

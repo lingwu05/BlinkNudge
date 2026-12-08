@@ -10,7 +10,7 @@
 
 BlinkNudge is an open source macOS menu bar and Windows system tray app that helps reduce eye strain. It fades your screen when you stare at it for too long without blinking, using automated eye tracking and customizable settings to encourage you to blink more.
 
-BlinkNudge is a fork of [BlinkMoreFree](https://github.com/oxremy) by oxremy. It adds Windows support, battery-aware camera control and a camera-free reminder mode.
+BlinkNudge is based on [BlinkMoreFree](https://github.com/oxremy/BlinkMore) by oxremy. It adds Windows support, battery-aware camera control and a camera-free reminder mode.
 
 ## What's New in BlinkNudge
 
@@ -32,20 +32,20 @@ BlinkNudge builds on oxremy's work. Check out oxremy's paid app [BlinkMore](http
 ## Install
 
 ### macOS: Download a Prebuilt Release (Apple Silicon, macOS 14+)
-1. Go to [**Releases**](https://github.com/lingwu05/BlinkMore/releases/latest) and download the latest `arm64.dmg`. The v1.1 release is still named `BlinkMore-v1.1-arm64.dmg`.
+1. Go to [**Releases**](https://github.com/lingwu05/BlinkNudge/releases/latest) and download `BlinkMore-v1.1-arm64.dmg`. The macOS build still uses the old name until the next Mac release.
 2. Open the DMG and drag the app into **`Applications`**.
-3. This fork is ad-hoc signed, not notarized with a paid Apple Developer ID. If macOS blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway**, or run:
+3. This build is ad-hoc signed, not notarized with a paid Apple Developer ID. If macOS blocks the first launch, go to **System Settings → Privacy & Security → Open Anyway**, or run:
    ```bash
    xattr -cr /Applications/BlinkNudge.app
    ```
 
 ### Windows
-Download `BlinkNudge-win-x64.zip` from [**Releases**](https://github.com/lingwu05/BlinkMore/releases/latest), unzip it and run `BlinkNudge.exe`. See [`windows/README.md`](windows/README.md) for details.
+Download `BlinkNudge-win-x64.zip` from [**Releases**](https://github.com/lingwu05/BlinkNudge/releases/latest), unzip it and run `BlinkNudge.exe`. See [`windows/README.md`](windows/README.md) for details.
 
 ### Build from Source
 ```bash
-git clone https://github.com/lingwu05/BlinkMore.git
-cd BlinkMore
+git clone https://github.com/lingwu05/BlinkNudge.git
+cd BlinkNudge
 ./build.sh            # macOS
 windows\build.bat     # Windows
 ```
@@ -62,4 +62,4 @@ Everything happens on your computer. No data leaves your device, and nothing is 
 
 ## Credits
 
-BlinkNudge is based on [BlinkMoreFree](https://github.com/oxremy) by [oxremy](https://github.com/oxremy). The Windows port, Battery Protection and Camera-Free Mode are maintained by [lingwu](https://github.com/lingwu05/BlinkMore). Released under the MIT License.
+BlinkNudge is based on [BlinkMoreFree](https://github.com/oxremy/BlinkMore) by [oxremy](https://github.com/oxremy). The Windows port, Battery Protection and Camera-Free Mode are maintained by [lingwu](https://github.com/lingwu05/BlinkNudge). Released under the MIT License.

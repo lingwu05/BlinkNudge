@@ -2,7 +2,7 @@
 
 APP_NAME = "BlinkNudge"
 APP_VERSION = "1.1.0-win"
-AUTHOR_URL = "https://github.com/lingwu05/BlinkMore"
+AUTHOR_URL = "https://github.com/lingwu05/BlinkNudge"
 
 # Fade-in speed (seconds)
 DEFAULT_FADE_SPEED = 3
