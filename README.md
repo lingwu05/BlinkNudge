@@ -1,4 +1,8 @@
-<a href="https://www.buymeacoffee.com/oxremy" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
+<details>
+<summary>☕ <b>Sponsor this fork / 赞助作者（微信支付）</b></summary>
+<br>
+<img src="windows/assets/sponsor_wechat.jpg" alt="WeChat Pay sponsor QR code" width="220">
+</details>
 
 ![BlinkMoreFree Screenshot](BlinkMoreFreeScreenCap.png "BlinkMoreFree")
 
